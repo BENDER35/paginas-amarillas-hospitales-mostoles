@@ -5,10 +5,13 @@ set -e
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PAGINAS_HOSPITALES_CSV="${PAGINAS_HOSPITALES_CSV:-$DIR/datos_contactos.csv}"
 
-JAR="$DIR/dist/PaginasAmarillasHospitalesMostoles.jar"
-if [ -f "$JAR" ]; then
-  exec java -jar "$JAR" "$@"
-fi
+for JAR in "$DIR/dist/PaginasAmarillasHospitalesMostoles.jar" \
+           "$DIR/PaginasAmarillasHospitalesMostoles.jar" \
+           "$DIR/bin/PaginasAmarillasHospitalesMostoles.jar"; do
+  if [ -f "$JAR" ]; then
+    exec java -jar "$JAR" "$@"
+  fi
+done
 
 SRC="$DIR/java/PaginasAmarillasHospitalesMostoles.java"
 CLASSDIR="$DIR/java"
