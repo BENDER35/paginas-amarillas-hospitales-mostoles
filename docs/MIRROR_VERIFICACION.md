@@ -62,9 +62,22 @@ Como espejar referencias no crea commits nuevos, los dos espejos no forman bucle
 - Ramas de prueba `test-mirror-gh-to-gl` y `test-mirror-gl-to-gh` eliminadas en
   ambos remotos y en local. No quedan restos en el repositorio.
 
+### 5. Nota sobre la cuota de GitLab CI
+
+- El 2026-12-11 los pipelines de GitLab terminaron con
+  `failure_reason: ci_quota_exceeded` (minutos de runners agotados en la cuenta
+  gratuita). Por eso los jobs `test-java`, `test-dotnet` y `mirror-a-github` no
+  llegaron a ejecutarse.
+- Las pruebas completas se ejecutaron en local (`bash tests/probar.sh`: 29/29,
+  y el `.exe` de Windows con Wine: 12/12).
+- El espejo GitLab → GitHub se verificó con el workflow programado
+  (`espejo-gitlab-a-github-programado.yml`), que no depende de los runners de
+  GitLab. Cuando se renueve la cuota, los jobs de GitLab CI se ejecutarán solos,
+  sin necesidad de cambiar nada.
+
 ## Resultado
 
 ✅ **Espejo bidireccional verificado en ambos sentidos**, incluido el borrado de
-ramas. Los tres mecanismos (GitHub Actions, GitLab CI y el workflow programado)
-están activos y los secretos/variables están configurados. La rama `main` de
-GitHub y GitLab apunta al mismo commit.
+ramas. GitHub Actions y el workflow programado están operativos; GitLab CI está
+configurado y se activará al renovarse la cuota de runners. Los secretos/variables
+están configurados. La rama `main` de GitHub y GitLab apunta al mismo commit.
