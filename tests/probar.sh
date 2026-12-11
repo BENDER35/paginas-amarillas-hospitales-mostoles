@@ -13,6 +13,18 @@ fail() { echo "FAIL $1"; sed 's/^/    /' "$LOG" 2>/dev/null | head -n 20; FALLOS
 ejecuta() { local n="$1"; shift; if "$@" >"$LOG" 2>&1; then ok "$n"; else fail "$n"; fi; }
 ejecuta_grep() { local n="$1" p="$2"; shift 2; if "$@" >"$LOG" 2>&1 && grep -qi "$p" "$LOG"; then ok "$n"; else fail "$n"; fi; }
 
+echo "== Integridad de datos =="
+if awk -F';' 'NF != 13 { printf "línea %d: %d columnas\n", NR, NF; malo=1 } END { exit malo }' datos_contactos.csv >"$LOG" 2>&1; then
+  ok "CSV: 13 columnas en todas las filas"
+else
+  fail "CSV: 13 columnas en todas las filas"
+fi
+if awk -F';' 'NR > 1 { if (visto[$1]++) { print "id duplicado: " $1; malo=1 } } END { if (NR-1 != 22) { print "filas de datos: " NR-1; malo=1 } exit malo }' datos_contactos.csv >"$LOG" 2>&1; then
+  ok "CSV: 22 ids únicos"
+else
+  fail "CSV: 22 ids únicos"
+fi
+
 echo "== Compilar Java =="
 javac -encoding UTF-8 -d java java/PaginasAmarillasHospitalesMostoles.java >"$LOG" 2>&1 || fail "compilar Java"
 
