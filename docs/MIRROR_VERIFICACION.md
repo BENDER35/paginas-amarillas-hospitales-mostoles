@@ -29,8 +29,42 @@ Como espejar referencias no crea commits nuevos, los dos espejos no forman bucle
 
 ## Pruebas realizadas (2026-12-11)
 
-_Pendiente de completar tras publicar y verificar el espejo._
+### 1. GitHub → GitLab (push de rama)
+
+- Rama de prueba creada y empujada solo a GitHub: `test-mirror-gh-to-gl`,
+  commit `0bfedf5`.
+- Workflow **Mirror GitHub -> GitLab** (`run 48837972772`): ✅ `success`.
+- SHA comparado con `git ls-remote`:
+  - GitHub: `0bfedf533dda5992fefacf31c8af747c49774735`
+  - GitLab: `0bfedf533dda5992fefacf31c8af747c49774735`
+- **Resultado: la rama apareció en GitLab con el mismo SHA.**
+
+### 2. GitHub → GitLab (borrado de rama)
+
+- Rama `test-mirror-gh-to-gl` borrada en GitHub.
+- Workflow **Mirror GitHub -> GitLab** (`run 48838059208`, evento `delete`): ✅ `success`.
+- `git ls-remote gitlab refs/heads/test-mirror-gh-to-gl` → vacío.
+- **Resultado: el borrado también se propagó.**
+
+### 3. GitLab → GitHub (push de rama)
+
+- Rama de prueba creada y empujada solo a GitLab: `test-mirror-gl-to-gh`,
+  commit `426e4d5`.
+- Job programado lanzado a mano (`workflow_dispatch`, `run 48838103378`):
+  ✅ `success`.
+- SHA comparado con `git ls-remote`:
+  - GitHub: `426e4d5594f43e217eb1b693c3b2f18a1921a4b0`
+  - GitLab: `426e4d5594f43e217eb1b693c3b2f18a1921a4b0`
+- **Resultado: la rama apareció en GitHub con el mismo SHA.**
+
+### 4. Limpieza
+
+- Ramas de prueba `test-mirror-gh-to-gl` y `test-mirror-gl-to-gh` eliminadas en
+  ambos remotos y en local. No quedan restos en el repositorio.
 
 ## Resultado
 
-_Pendiente._
+✅ **Espejo bidireccional verificado en ambos sentidos**, incluido el borrado de
+ramas. Los tres mecanismos (GitHub Actions, GitLab CI y el workflow programado)
+están activos y los secretos/variables están configurados. La rama `main` de
+GitHub y GitLab apunta al mismo commit.
